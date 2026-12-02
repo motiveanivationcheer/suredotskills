@@ -1,0 +1,33 @@
+name = "cdsuretasktasker"
+compatibility_date = "2026-08-04"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "./dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cdsuretasker_db"
+database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+# Main R2 bucket binding for digital marketplace files & proofs
+[[r2_buckets]]
+binding = "PROOF_STORAGE"
+bucket_name = "cdsure-proofs"
+
+# Backwards-compatible alias binding
+[[r2_buckets]]
+binding = "PROOFS"
+bucket_name = "cdsure-proofs"
+
+# Public environment variables ONLY (NEVER put PAYSTACK_SECRET_KEY or API secrets here).
+# NOTE: wrangler.toml [vars] populates Cloudflare runtime bindings (locals.runtime.env), NOT import.meta.env.
+# Layout.astro bridges runtime PUBLIC_PAYSTACK_PUBLIC_KEY safely to the browser alongside import.meta.env.
+# SECURITY: Set PAYSTACK_SECRET_KEY, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET
+# as Encrypted Secrets in Cloudflare Pages (Production + Preview):
+#   npx wrangler pages secret put PAYSTACK_SECRET_KEY --project-name=cdsuretasktasker
+#   npx wrangler pages secret put CLOUDINARY_API_KEY --project-name=cdsuretasktasker
+#   npx wrangler pages secret put CLOUDINARY_API_SECRET --project-name=cdsuretasktasker
+[vars]
+FIREBASE_PROJECT_ID = "cdsure-c360f"
+ADMIN_EMAILS = "bunnysusanfabio@gmail.com"
+CLOUDINARY_CLOUD_NAME = "yojvb8cn"
+PUBLIC_PAYSTACK_PUBLIC_KEY = "pk_live_d373a3e0e4c9f6ec3916d30de7a2dacd08b70d90"

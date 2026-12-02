@@ -1,0 +1,90 @@
+<section class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h2 class="text-lg font-black text-slate-900">Transaction History</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Deposits, task earnings, and withdrawal activity.</p>
+    </div>
+    <button
+      id="tx-history-refresh-btn"
+      type="button"
+      class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition"
+    >
+      Refresh
+    </button>
+  </div>
+
+  <div id="tx-history-list" class="space-y-2.5 text-xs text-slate-500">
+    <p class="py-6 text-center">Sign in to load your recent wallet transactions.</p>
+  </div>
+</section>
+
+<script>
+  import { auth, onAuthStateChanged } from '../firebase';
+
+  const fmt = (n: number) =>
+    `₦${Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  async function loadAstroTransactionHistory() {
+    const container = document.getElementById('tx-history-list');
+    const user = auth.currentUser;
+    if (!container || !user) return;
+
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`/api/wallet/transactions?_=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => ({}));
+      const list = Array.isArray(data?.transactions) ? data.transactions : [];
+      if (list.length === 0) {
+        container.innerHTML = '<p class="py-6 text-center text-slate-400">No wallet transactions yet.</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      for (const tx of list.slice(0, 20)) {
+        const row = document.createElement('div');
+        row.className = 'p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3';
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0';
+        const title = document.createElement('p');
+        title.className = 'font-bold text-slate-900 truncate';
+        title.textContent = String(tx.description || tx.transaction_type || tx.type || 'Transaction');
+
+        const meta = document.createElement('p');
+        meta.className = 'text-[11px] text-slate-500 font-mono truncate mt-0.5';
+        meta.textContent = `${tx.reference || tx.id} • ${tx.status || 'pending'}`;
+
+        left.appendChild(title);
+        left.appendChild(meta);
+
+        const right = document.createElement('div');
+        right.className = 'text-right shrink-0';
+        const amt = document.createElement('p');
+        amt.className = 'font-black text-slate-900 tabular-nums';
+        amt.textContent = fmt(Number(tx.net_amount ?? tx.amount ?? 0));
+        right.appendChild(amt);
+
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      }
+    } catch {
+      container.innerHTML = '<p class="py-6 text-center text-rose-600">Could not load transactions.</p>';
+    }
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) void loadAstroTransactionHistory();
+  });
+
+  document.getElementById('tx-history-refresh-btn')?.addEventListener('click', () => {
+    void loadAstroTransactionHistory();
+  });
+
+  window.addEventListener('cdsure:wallet-updated', () => {
+    void loadAstroTransactionHistory();
+  });
+</script>

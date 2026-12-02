@@ -1,0 +1,54 @@
+---
+import { PUBLIC_PAYSTACK_PUBLIC_KEY as ASTRO_PUBLIC_PAYSTACK_KEY } from 'astro:env/client';
+import { isUsablePaystackPublicKey } from '../utils/paystackClient';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'cdsure',
+  description = '© 2026 cdsure — Paid Daily Tasks & Micro-Job Platform.',
+} = Astro.props;
+
+const runtimeEnv = (Astro.locals as any)?.runtime?.env || {};
+const procEnv = typeof process !== 'undefined' ? process.env : {};
+const candidatePublicKey = String(
+  runtimeEnv.PUBLIC_PAYSTACK_PUBLIC_KEY ||
+    ASTRO_PUBLIC_PAYSTACK_KEY ||
+    procEnv.PUBLIC_PAYSTACK_PUBLIC_KEY ||
+    import.meta.env.PUBLIC_PAYSTACK_PUBLIC_KEY ||
+    ''
+).trim();
+
+const safePublicKey = isUsablePaystackPublicKey(candidatePublicKey) ? candidatePublicKey : '';
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    {safePublicKey && (
+      <script is:inline define:vars={{ safePublicKey }}>
+        window.__CDSURE_PAYSTACK_PUBLIC_KEY__ = safePublicKey;
+      </script>
+    )}
+  </head>
+  <body class="bg-[#f8fafc] text-[#0f172a] min-h-screen antialiased selection:bg-[#7C3AED] selection:text-white">
+    <slot />
+  </body>
+</html>

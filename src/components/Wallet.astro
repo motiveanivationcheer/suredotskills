@@ -1,0 +1,103 @@
+---
+interface Props {
+  initialBalance?: number;
+  initialDeposited?: number;
+  initialWithdrawn?: number;
+  initialEarned?: number;
+}
+
+const {
+  initialBalance = 0,
+  initialDeposited = 0,
+  initialWithdrawn = 0,
+  initialEarned = 0,
+} = Astro.props;
+
+const fmt = (n: number) =>
+  `₦${Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+---
+
+<section
+  id="cdsure-wallet-summary"
+  class="bg-gradient-to-br from-[#0f172a] via-slate-900 to-[#3b1d7a] text-white rounded-3xl p-6 shadow-xl border border-slate-800 space-y-5"
+>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-wider text-purple-200">Available Wallet Balance</p>
+      <p id="wallet-balance-value" class="text-3xl sm:text-4xl font-black tracking-tight tabular-nums mt-1">
+        {fmt(initialBalance)}
+      </p>
+    </div>
+    <button
+      id="wallet-refresh-btn"
+      type="button"
+      class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 transition"
+    >
+      Refresh Balance
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10">
+    <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+      <p class="text-[11px] text-slate-300 font-semibold">Total Deposited</p>
+      <p id="wallet-deposited-value" class="text-base font-extrabold tabular-nums mt-0.5">
+        {fmt(initialDeposited)}
+      </p>
+    </div>
+    <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+      <p class="text-[11px] text-slate-300 font-semibold">Task Earnings</p>
+      <p id="wallet-earned-value" class="text-base font-extrabold tabular-nums mt-0.5">
+        {fmt(initialEarned)}
+      </p>
+    </div>
+    <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10">
+      <p class="text-[11px] text-slate-300 font-semibold">Total Withdrawn</p>
+      <p id="wallet-withdrawn-value" class="text-base font-extrabold tabular-nums mt-0.5">
+        {fmt(initialWithdrawn)}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { auth, onAuthStateChanged } from '../firebase';
+
+  const fmtNaira = (n: number) =>
+    `₦${Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  async function refreshAstroWalletSummary() {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+      const token = await user.getIdToken();
+      const res = await fetch(`/api/wallet/balance?_=${Date.now()}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data?.success) return;
+
+      const setTxt = (id: string, val: number) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = fmtNaira(val);
+      };
+      setTxt('wallet-balance-value', Number(data.balance || 0));
+      setTxt('wallet-deposited-value', Number(data.total_deposited || 0));
+      setTxt('wallet-earned-value', Number(data.total_earned || 0));
+      setTxt('wallet-withdrawn-value', Number(data.total_withdrawn || 0));
+    } catch {}
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) void refreshAstroWalletSummary();
+  });
+
+  document.getElementById('wallet-refresh-btn')?.addEventListener('click', () => {
+    void refreshAstroWalletSummary();
+  });
+
+  window.addEventListener('cdsure:wallet-updated', () => {
+    void refreshAstroWalletSummary();
+  });
+</script>

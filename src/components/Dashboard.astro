@@ -1,0 +1,37 @@
+---
+import Wallet from './Wallet.astro';
+import FundWallet from './FundWallet.astro';
+import TransactionHistory from './TransactionHistory.astro';
+---
+
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-black text-slate-900 tracking-tight">cdsure Dashboard</h1>
+      <p class="text-xs text-slate-500 mt-0.5">
+        Manage your wallet balance, fund via Paystack, and track tasks and transactions.
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a
+        href="/earner-dashboard"
+        class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800 transition"
+      >
+        Open Tasks Workspace
+      </a>
+      <a
+        href="/marketplace"
+        class="px-3.5 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold transition"
+      >
+        Marketplace
+      </a>
+    </div>
+  </div>
+
+  <Wallet />
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+    <FundWallet />
+    <TransactionHistory />
+  </div>
+</div>

@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Sidebar from '../components/Sidebar.astro';
+import Wallet from '../components/Wallet.astro';
+import FundWallet from '../components/FundWallet.astro';
+import TransactionHistory from '../components/TransactionHistory.astro';
+import '../index.css';
+---
+
+<Layout title="Wallet — cdsure">
+  <Navbar active="wallet" />
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row gap-6">
+    <Sidebar active="wallet" />
+    <main class="flex-1 min-w-0 space-y-6">
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Wallet & Funding</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Fund your wallet securely via Paystack and view instant ledger updates.</p>
+      </div>
+      <Wallet />
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <FundWallet />
+        <TransactionHistory />
+      </div>
+    </main>
+  </div>
+</Layout>
